@@ -141,7 +141,7 @@ var G = 0.055;
 var stars=[], city=[], rockets=[], parts=[], flashes=[], texts=[];
 var bgLight = 0, letterAlpha = 1, showBig = false, fireOn = false;
 var fireTimer = 1.2;
-var fireAt = -1, bigDone = false, bigFlash = 0;
+var fireAt = -1, bigDone = false, bigFlash = 0, bigAt = -1;
 
 var stageT = 0;
 var START = 1.8;
@@ -262,6 +262,10 @@ function update(dt){
       setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 2400);
       try { localStorage.setItem(seenKey,'1'); } catch(e){}
     }
+    if(bigDone && !showBig && bigAt > 0 && stageT - bigAt > 0.55){
+      showBig = true;
+      setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 900);
+    }
     if(kk >= 1 && !bigDone){
       bigDone = true;
       var bx = W*0.5, by = H*0.42;
@@ -272,8 +276,7 @@ function update(dt){
         })(bx, q);
       }
       // 先让巨大烟花炸开，再浮现 2027 / 新年快乐
-      setTimeout(function(){ showBig = true; }, 520);
-      setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 1600);
+      bigAt = stageT;
     }
   }
 
@@ -534,7 +537,7 @@ cvs.addEventListener('pointerdown', function(e){
       for(var qq2=1;qq2<=14;qq2++){
         (function(mm,qq){ setTimeout(function(){ launch(mm + rnd(-W*0.09,W*0.09), H*rnd(0.26,0.44)); }, qq*45); })(bx2, qq2);
       }
-      setTimeout(function(){ showBig = true; }, 520);
+      bigAt = stageT;
     } else { showBig = true; }
   }
 }, {passive:false});
