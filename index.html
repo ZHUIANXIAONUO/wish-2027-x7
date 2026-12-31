@@ -38,25 +38,23 @@ var LETTER = [
   '就当是一个朋友',
   '在零点前后递来的一句话',
   '',
-  '这一年你走了不少路',
+  '今年你走了不少路',
   '有些没跟人讲过',
-  '有些大概连自己都忘了',
   '',
   '我听过你说',
   '以前圣诞节早上起来都有礼物',
   '后来只剩下安静的清晨',
   '',
-  '所以这句话我提前想好了——',
   '愿你的清晨，往后都有回音',
   '',
-  '星河流转岁月迁',
+  '光阴流转岁月迁',
   '星河荡漾转云间',
   '独一无二有一年',
   '平平安安再一岁',
   '',
   '还有一首歌想留给你',
-  '《特别的人》——',
-  '你也是某个人眼里的那个',
+  '《春风吹》——',
+  '愿你今年一路顺风',
   '',
   '新年快乐'
 ];
@@ -67,11 +65,11 @@ var LETTER = [
 var WISH_G = [
   '新年快乐，愿你今年少熬夜',
   '愿你的清晨，往后都有回音',
-  '星河流转岁月迁，星河荡漾转云间',
+  '光阴流转岁月迁，星河荡漾转云间',
   '独一无二有一年，平平安安再一岁',
-  '《特别的人》——你也是某个人眼里的那个',
-  '《三人游》里那句，愿你身边一直有人',
-  '红豆生南国，愿你的想念都有人回应',
+  '《春风吹》——愿你今年一路顺风',
+  '《Love Song》里那句，愿你被人好好记住',
+  '《小小虫》——愿你今年被人温柔地看见',
   '好不容易走到这里，往后都是好容易',
   '愿你去年的眼泪，都变成今年的星光',
   '愿你所求皆如愿，所行化坦途',
@@ -146,11 +144,11 @@ var fireTimer = 1.2;
 var fireAt = -1, bigDone = false, bigFlash = 0;
 
 var stageT = 0;
-var START = 1.5;
-var LINE_DUR = 0.52;
-var BLANK_DUR = 0.30;
-var HOLD = 2.4;
-var FADE = 1.7;
+var START = 1.8;
+var LINE_DUR = 0.95;
+var BLANK_DUR = 0.55;
+var HOLD = 1.0;
+var FADE = 1.2;
 
 var startTimes = [];
 var letterEnd = 0;
@@ -163,13 +161,8 @@ var letterEnd = 0;
   letterEnd = acc;
 })();
 
-var seenKey = 'ny2027_gift_v3';
-try {
-  if(localStorage.getItem(seenKey) === '1'){
-    stageT = letterEnd + HOLD + FADE + 1;
-    bgLight = 1; letterAlpha = 0; showBig = true; fireOn = true;
-  }
-} catch(e){}
+var seenKey = 'ny2027_gift_v4';
+/* 每次打开都从头放信，不再跳过 */
 
 function rnd(a,b){ return a + Math.random()*(b-a); }
 function ri(a,b){ return Math.floor(a + Math.random()*(b-a+1)); }
@@ -269,17 +262,18 @@ function update(dt){
       setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 2400);
       try { localStorage.setItem(seenKey,'1'); } catch(e){}
     }
-    if(kk >= 1) showBig = true;
-    if(fireAt > 0 && !bigDone && stageT - fireAt > 6.0){
-      bigDone = true; bigFlash = 1;
-      var bx = W*0.5, by = H*0.40;
+    if(kk >= 1 && !bigDone){
+      bigDone = true;
+      var bx = W*0.5, by = H*0.42;
       launch(bx, by);
-      for(var q=1;q<=10;q++){
+      for(var q=1;q<=14;q++){
         (function(mm,qq){
-          setTimeout(function(){ launch(mm + rnd(-W*0.05, W*0.05), H*rnd(0.28,0.42)); }, qq*55);
+          setTimeout(function(){ launch(mm + rnd(-W*0.09, W*0.09), H*rnd(0.26,0.44)); }, qq*45);
         })(bx, q);
       }
-      setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 600);
+      // 先让巨大烟花炸开，再浮现 2027 / 新年快乐
+      setTimeout(function(){ showBig = true; }, 520);
+      setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 1600);
     }
   }
 
@@ -532,8 +526,16 @@ cvs.addEventListener('pointerdown', function(e){
   } else {
     // 信的阶段点一下：直接跳过信，进入烟花
     stageT = letterEnd + HOLD + FADE + 0.2;
-    bgLight = 1; letterAlpha = 0; showBig = true; fireOn = true; fireAt = stageT;
-    try{ localStorage.setItem(seenKey,'1'); }catch(err){}
+    bgLight = 1; letterAlpha = 0; fireOn = true; fireAt = stageT;
+    if(!bigDone){
+      bigDone = true;
+      var bx2 = W*0.5;
+      launch(bx2, H*0.42);
+      for(var qq2=1;qq2<=14;qq2++){
+        (function(mm,qq){ setTimeout(function(){ launch(mm + rnd(-W*0.09,W*0.09), H*rnd(0.26,0.44)); }, qq*45); })(bx2, qq2);
+      }
+      setTimeout(function(){ showBig = true; }, 520);
+    } else { showBig = true; }
   }
 }, {passive:false});
 
