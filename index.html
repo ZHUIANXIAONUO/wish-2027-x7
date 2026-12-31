@@ -62,6 +62,77 @@ var LETTER = [
 ];
 /* ================================================ */
 
+
+/* ======== 点击弹出的句子：想改直接改这里 ======== */
+var WISH_G = [
+  '新年快乐，愿你今年少熬夜',
+  '愿你的清晨，往后都有回音',
+  '星河流转岁月迁，星河荡漾转云间',
+  '独一无二有一年，平平安安再一岁',
+  '《特别的人》——你也是某个人眼里的那个',
+  '《三人游》里那句，愿你身边一直有人',
+  '红豆生南国，愿你的想念都有人回应',
+  '好不容易走到这里，往后都是好容易',
+  '愿你去年的眼泪，都变成今年的星光',
+  '愿你所求皆如愿，所行化坦途',
+  '愿你有酒有歌，也有安静的夜',
+  '岁寒，然后知松柏之后凋也——愿你在冷里也长青'
+];
+var wqG = [];
+function refillWishG(){
+  var a = WISH_G.slice();
+  for(var i=a.length-1;i>0;i--){ var j=(Math.random()*(i+1))|0; var t=a[i]; a[i]=a[j]; a[j]=t; }
+  wqG = a;
+}
+function nextWishG(){ if(!wqG.length) refillWishG(); return wqG.pop(); }
+
+function wrapLinesG(str, maxW){
+  var lines=[], cur='';
+  for(var i=0;i<str.length;i++){
+    var ch=str.charAt(i), t=cur+ch;
+    if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur=ch; }
+    else cur=t;
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+
+function addWishG(x, y){
+  var s2 = nextWishG();
+  var fs = clamp(Math.round(W*0.042), 13, 18);
+  var maxW = Math.min(W*0.84, 350);
+  ctx.font = '600 ' + fs + 'px ' + FONT;
+  var lines = wrapLinesG(s2, maxW);
+  while(lines.length > 2 && fs > 11){
+    fs -= 1;
+    ctx.font = '600 ' + fs + 'px ' + FONT;
+    lines = wrapLinesG(s2, maxW);
+  }
+  var px = clamp(x, maxW/2 + 10, W - maxW/2 - 10);
+  var py = clamp(y, lines.length*fs*1.62 + 46, H*0.80);
+  texts.push({ lines:lines, fs:fs, x:px, y:py, life:1 });
+  if(texts.length > 3) texts.shift();
+}
+
+function drawTextsG(dt){
+  ctx.textAlign = 'center';
+  for(var i=texts.length-1;i>=0;i--){
+    var t = texts[i];
+    t.y -= 0.52*(dt*60);
+    t.life -= 0.0062*(dt*60);
+    if(t.life <= 0){ texts.splice(i,1); continue; }
+    var a = Math.max(t.life, 0);
+    ctx.font = '600 ' + t.fs + 'px ' + FONT;
+    ctx.fillStyle = 'rgba(255,236,196,'+(0.97*a)+')';
+    ctx.shadowColor = 'rgba(255,178,70,'+(0.9*a)+')';
+    ctx.shadowBlur = 17;
+    var lh = t.fs*1.62;
+    for(var k=0;k<t.lines.length;k++){ ctx.fillText(t.lines[k], t.x, t.y + k*lh); }
+    ctx.shadowBlur = 0;
+  }
+}
+/* ================================================ */
+
 var cvs = document.getElementById('c');
 var ctx = cvs.getContext('2d');
 var tipEl = document.getElementById('tip');
@@ -69,7 +140,7 @@ var tipEl = document.getElementById('tip');
 var W=0, H=0, DPR=1, T=0, lastTs=0;
 var G = 0.055;
 
-var stars=[], city=[], rockets=[], parts=[], flashes=[];
+var stars=[], city=[], rockets=[], parts=[], flashes=[], texts=[];
 var bgLight = 0, letterAlpha = 1, showBig = false, fireOn = false;
 var fireTimer = 1.2;
 var fireAt = -1, bigDone = false, bigFlash = 0;
@@ -438,6 +509,7 @@ function renderFrame(){
   drawFlashes();
   drawLetter();
   drawBig();
+  try{ drawTextsG(0.0166); }catch(e){}
 }
 
 function loop(ts){
@@ -456,6 +528,7 @@ cvs.addEventListener('pointerdown', function(e){
   e.preventDefault();
   if(bgLight > 0.15){
     launch(e.clientX, clamp(e.clientY, H*0.10, H*0.66));
+    try{ addWishG(e.clientX, e.clientY); }catch(err){}
   }
 }, {passive:false});
 
