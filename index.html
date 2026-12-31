@@ -163,7 +163,7 @@ var letterEnd = 0;
   letterEnd = acc;
 })();
 
-var seenKey = 'ny2027_gift_seen';
+var seenKey = 'ny2027_gift_v3';
 try {
   if(localStorage.getItem(seenKey) === '1'){
     stageT = letterEnd + HOLD + FADE + 1;
@@ -529,6 +529,11 @@ cvs.addEventListener('pointerdown', function(e){
   if(bgLight > 0.15){
     launch(e.clientX, clamp(e.clientY, H*0.10, H*0.66));
     try{ addWishG(e.clientX, e.clientY); }catch(err){}
+  } else {
+    // 信的阶段点一下：直接跳过信，进入烟花
+    stageT = letterEnd + HOLD + FADE + 0.2;
+    bgLight = 1; letterAlpha = 0; showBig = true; fireOn = true; fireAt = stageT;
+    try{ localStorage.setItem(seenKey,'1'); }catch(err){}
   }
 }, {passive:false});
 
