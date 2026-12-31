@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="description" content="写给一个人的新年">
-<title>新年好</title>
+<title>新年快乐</title>
 <style>
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000;
     -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
@@ -34,20 +34,31 @@ var FONT = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",san
 var LETTER = [
   '2026 的最后一天',
   '',
-  '有些话想赶在新年之前说',
+  '不想写得太重',
+  '就当是一个朋友',
+  '在零点前后递来的一句话',
   '',
-  '我知道这一年',
-  '你熬过很多个睡不着的夜',
-  '也有很多个不想起床的清晨',
+  '这一年你走了不少路',
+  '有些没跟人讲过',
+  '有些大概连自己都忘了',
   '',
-  '你以前说过',
+  '我听过你说',
   '以前圣诞节早上起来都有礼物',
-  '后来只剩下冰冷的清晨',
+  '后来只剩下安静的清晨',
   '',
-  '所以今年我想做那个',
-  '在清晨之前就到了的人',
+  '所以这句话我提前想好了——',
+  '愿你的清晨，往后都有回音',
   '',
-  '新年好'
+  '星河流转岁月迁',
+  '星河荡漾转云间',
+  '独一无二有一年',
+  '平平安安再一岁',
+  '',
+  '还有一首歌想留给你',
+  '《特别的人》——',
+  '你也是某个人眼里的那个',
+  '',
+  '新年快乐'
 ];
 /* ================================================ */
 
@@ -61,6 +72,7 @@ var G = 0.055;
 var stars=[], city=[], rockets=[], parts=[], flashes=[];
 var bgLight = 0, letterAlpha = 1, showBig = false, fireOn = false;
 var fireTimer = 1.2;
+var fireAt = -1, bigDone = false, bigFlash = 0;
 
 var stageT = 0;
 var START = 1.5;
@@ -177,7 +189,7 @@ function update(dt){
     letterAlpha = 1 - kk;
     bgLight = kk;
     if(!fireOn && bgLight > 0.18){
-      fireOn = true;
+      fireOn = true; fireAt = stageT;
       for(var i=0;i<6;i++){
         (function(q){
           setTimeout(function(){ launch(rnd(W*0.12, W*0.88), rnd(H*0.16, H*0.50)); }, q*160);
@@ -187,6 +199,17 @@ function update(dt){
       try { localStorage.setItem(seenKey,'1'); } catch(e){}
     }
     if(kk >= 1) showBig = true;
+    if(fireAt > 0 && !bigDone && stageT - fireAt > 6.0){
+      bigDone = true; bigFlash = 1;
+      var bx = W*0.5, by = H*0.40;
+      launch(bx, by);
+      for(var q=1;q<=10;q++){
+        (function(mm,qq){
+          setTimeout(function(){ launch(mm + rnd(-W*0.05, W*0.05), H*rnd(0.28,0.42)); }, qq*55);
+        })(bx, q);
+      }
+      setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 600);
+    }
   }
 
   for(var a=rockets.length-1;a>=0;a--){
@@ -389,13 +412,13 @@ function drawBig(){
   ctx.fillStyle = 'rgba(255,242,210,0.95)';
   ctx.shadowColor = 'rgba(255,170,80,0.80)';
   ctx.shadowBlur = 18;
-  ctx.fillText('新年好', W/2, cy + fs*0.76);
+  ctx.fillText('新年快乐', W/2, cy + fs*0.62);
   ctx.shadowBlur = 0;
 
   var fs3 = Math.round(W*0.036);
   ctx.font = '400 ' + fs3 + 'px ' + FONT;
   ctx.fillStyle = 'rgba(226,232,255,0.62)';
-  ctx.fillText('愿你今年，睡得着，也笑得出来', W/2, cy + fs*0.76 + fs2*1.85);
+  ctx.fillText('愿你的清晨，往后都有回音', W/2, cy + fs*0.62 + fs2*1.90);
 }
 
 function renderFrame(){
