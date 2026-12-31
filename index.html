@@ -145,10 +145,10 @@ var fireAt = -1, bigDone = false, bigFlash = 0, bigAt = -1;
 
 var stageT = 0;
 var START = 1.8;
-var LINE_DUR = 0.95;
-var BLANK_DUR = 0.55;
-var HOLD = 1.0;
-var FADE = 1.2;
+var LINE_DUR = 0.78;
+var BLANK_DUR = 0.50;
+var HOLD = 0.9;
+var FADE = 1.0;
 
 var startTimes = [];
 var letterEnd = 0;
@@ -262,7 +262,7 @@ function update(dt){
       setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 2400);
       try { localStorage.setItem(seenKey,'1'); } catch(e){}
     }
-    if(bigDone && !showBig && bigAt > 0 && stageT - bigAt > 0.55){
+    if(bigDone && !showBig && (STILL || (bigAt > 0 && stageT - bigAt > 0.55))){
       showBig = true;
       setTimeout(function(){ tipEl.style.opacity = '0.70'; }, 900);
     }
